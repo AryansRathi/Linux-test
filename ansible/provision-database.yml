@@ -1,0 +1,77 @@
+---
+- name: Provision a database engine
+  hosts: '{{ target_host | default("all") }}'
+  tasks:
+    - name: Create volume to hold the data
+      ansible.builtin.file:
+        path: "{{ db['data_path_host'] }}"
+        state: directory
+        mode: '777'
+
+    - name: Initialize Oracle XE database with docker
+      community.docker.docker_container:
+        name: "{{ db['engine'] }}"
+        state: healthy
+        healthy_wait_timeout: 900
+        image: "{{ db[db['engine']]['image'] }}"
+        network_mode: host
+        env:
+          ORACLE_PWD: "{{ db['admin_password'] }}"
+        volumes:
+          - "{{ db['data_path_host'] }}:{{ db[db['engine']]['data_path_container'] }}"
+        ulimits:
+          - nofile:65536:65536
+        restart_policy: unless-stopped
+      when: db['engine'] == 'oracle'
+
+    - name: Initialize PostgreSQL database with docker
+      community.docker.docker_container:
+        name: "{{ db['engine'] }}"
+        state: healthy
+        healthy_wait_timeout: 900
+        healthcheck:
+          test: ["CMD", "pg_isready", "-d", "postgres", "-U", "postgres"]
+          retries: 180
+        image: "{{ db[db['engine']]['image'] }}"
+        network_mode: host
+        env:
+          POSTGRES_PASSWORD: "{{ db['admin_password'] }}"
+        volumes:
+          - "{{ db['data_path_host'] }}:{{ db[db['engine']]['data_path_container'] }}"
+        restart_policy: unless-stopped
+      when: db['engine'] == 'postgresql'
+
+    - name: Initialize MSSQL database with docker
+      community.docker.docker_container:
+        name: "{{ db['engine'] }}"
+        state: healthy
+        healthy_wait_timeout: 900
+        healthcheck:
+          test: ["CMD", "sh", "-c", "/opt/mssql-tools*/bin/sqlcmd -C -S 127.0.0.1 -U SA -P {{ db['admin_password'] }} -Q 'SELECT 1'"]
+          retries: 180
+        image: "{{ db[db['engine']]['image'] }}"
+        network_mode: host
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "{{ db['admin_password'] }}"
+        volumes:
+          - "{{ db['data_path_host'] }}:{{ db[db['engine']]['data_path_container'] }}"
+        restart_policy: unless-stopped
+      when: db['engine'] == 'mssql'
+
+    - name: Initialize MariaDB database with docker
+      community.docker.docker_container:
+        name: "{{ db['engine'] }}"
+        state: healthy
+        healthy_wait_timeout: 900
+        healthcheck:
+          test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+          retries: 180
+        image: "{{ db[db['engine']]['image'] }}"
+        network_mode: host
+        env:
+          MARIADB_ROOT_PASSWORD: "{{ db['admin_password'] }}"
+        volumes:
+          - "{{ db['data_path_host'] }}:{{ db[db['engine']]['data_path_container'] }}"
+        restart_policy: unless-stopped
+      when: db['engine'] == 'mariadb'

@@ -1,0 +1,38 @@
+- name: "Check existence of {{ ix_setup['download_to'] }}"
+  ansible.builtin.stat:
+    path: "{{ ix_setup['download_to'] }}"
+  register: ix_setup_file
+
+- name: "Download intrexx setup bundle from {{ ix_setup_download_url }} to {{ ix_setup['download_to'] }}"
+  ansible.builtin.get_url:
+    url: "{{ ix_setup_download_url }}"
+    dest: "{{ ix_setup['download_to'] }}"
+    username: "{{ ix_archive['username'] }}"
+    password: "{{ ix_archive['password'] }}"
+  when: not ix_setup_file.stat.exists
+
+- name: "Ensure existence of {{ ix_setup['extract_to'] }}"
+  ansible.builtin.file:
+    path: "{{ ix_setup['extract_to'] }}"
+    state: directory
+
+- name: "Extract {{ ix_setup['download_to'] }} into {{ ix_setup['extract_to'] }}"
+  ansible.builtin.unarchive:
+    remote_src: true
+    src: "{{ ix_setup['download_to'] }}"
+    dest: "{{ ix_setup['extract_to'] }}"
+
+- name: "Clean up: Remove {{ ix_setup['download_to'] }}"
+  ansible.builtin.file:
+    path: "{{ ix_setup['download_to'] }}"
+    state: absent
+
+- name: "Find the single subdirectory inside {{ ix_setup['extract_to'] }}"
+  ansible.builtin.find:
+    paths: "{{ ix_setup['extract_to'] }}"
+    file_type: directory
+  register: subdirectories
+
+- name: Set path to extracted ix install bundle
+  ansible.builtin.set_fact:
+    ix_install_bundle_path: "{{ subdirectories.files[0].path }}"

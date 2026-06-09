@@ -1,0 +1,34 @@
+jre:
+  linked: false
+lucy_server_portal:
+  charset: de_DE.UTF-8
+packages:
+  database_drivers: true
+  installer: true
+  jre: true
+  lucy_manager_portal: true
+  lucy_server_irma_standalone: {{ ix_install_with_iaa | lower }}
+  lucy_server_portal: true
+  lucy_server_portal_standalone: true
+  solr: true
+setup:
+  installationDir: {{ ix_install_path }}
+  instance:
+    createDaemonUser: true
+    daemonManager: SYSTEMD
+    daemonUser: intrexx
+    name: intrexx
+    serviceStartType: AUTO_START
+  irma:
+    username: irma
+    password: irma
+  javaHomeDir: {{ ix_install_bundle_path }}/java/packaged/linux/amd64
+  javaProvided: true
+  sourceDir: {{ ix_install_bundle_path }}
+  version: 10160000
+solr:
+  cloudMode: false
+  host: 127.0.0.1
+  password: ixape-v1:7FCB1FA944264EA964C89B6E0FADC0627C9683ABBF6435983C
+  port: 8990
+  user: solr

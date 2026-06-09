@@ -1,0 +1,26 @@
+- name: "Check existence of {{ ix_portal['template'] }}"
+  ansible.builtin.stat:
+    path: "{{ ix_portal['template'] }}"
+  register: ix_portal_template_file
+
+- name: "Download portal template from {{ ix_portal_url }}"
+  ansible.builtin.get_url:
+    url: "{{ ix_portal_url }}"
+    dest: "{{ ix_portal['template'] }}"
+    validate_certs: false
+  when: not ix_portal_template_file.stat.exists
+
+- name: Create ix-test-portal-config.xml
+  ansible.builtin.template:
+    src: templates/ix-portal-config.xml
+    dest: /opt/ix-test-portal-config.xml
+
+- name: Import portal with /opt/ix-test-portal-config.xml
+  ansible.builtin.command: "{{ ix_install_path }}/bin/linux/buildportal.sh --console --configFile=/opt/ix-test-portal-config.xml"
+  args:
+    creates: "{{ ix_portal['path'] }}"
+
+- name: "Clean up: Remove {{ ix_portal['template'] }}"
+  ansible.builtin.file:
+    path: "{{ ix_portal['template'] }}"
+    state: absent

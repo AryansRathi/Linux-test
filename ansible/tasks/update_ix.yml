@@ -1,0 +1,35 @@
+- name: "Ensure downloadmanager.yml uses the intrexx.com domain and not unitedplanet.com"
+  ansible.builtin.replace:
+    path: "{{ ix_install_path }}/cfg/downloadmanager.yml"
+    regexp: 'unitedplanet\.(de|com)'
+    replace: 'intrexx.com'
+
+- name: "Update downloadmanager.yml to use the target ix version {{ target_ix_version }}"
+  ansible.builtin.replace:
+    path: "{{ ix_install_path }}/cfg/downloadmanager.yml"
+    regexp: 'https://[a-z]*update[-a-z0-9]*\.'
+    replace: "{% if target_ix_version == 'dev' %}https://update-dev-1bbafee2-497a-11f1-982a-87179e5a5e19.{% else %}https://onlineupdate-beta-6a708c5a-df09-11ef-a917-9b8ea63547bf.{% endif %}"
+  when: target_ix_version in ['dev','beta']
+
+- name: Download .netrc file from qs.test.intrexx.com
+  ansible.builtin.get_url:
+    url: "https://qa.test.internal.intrexx.com/.netrc"
+    dest: "/home/intrexx/.netrc"
+    mode: "0600"
+    validate_certs: false
+
+- name: Download Intrexx updates
+  ansible.builtin.command: "{{ ix_install_path }}/bin/linux/downloadupdates.sh --netrcFile /home/intrexx/.netrc --noSignatureCheck"
+
+- name: "Ensure the database docker container is healthy"
+  community.docker.docker_container:
+    name: "{{ db['engine'] }}"
+    state: healthy
+
+- name: Install Intrexx updates
+  ansible.builtin.command: "{{ ix_install_path }}/bin/linux/installupdates.sh --accept-eula --yes"
+
+- name: "Clean up: Remove {{ ix_install_path }}/installer/setup/content"
+  ansible.builtin.file:
+    path: "{{ ix_install_path }}/installer/setup/content"
+    state: absent

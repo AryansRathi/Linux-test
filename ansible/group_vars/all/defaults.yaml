@@ -1,0 +1,49 @@
+---
+db:
+  engine: "{{ db_engine | default('postgresql') }}"
+  admin_password: Passw0rd
+  data_path_host: /var/database
+  postgresql:
+    image: postgres:17
+    data_path_container: /var/lib/postgresql/data
+    admin_user: postgres
+    admin_pw_env_var: POSTGRES_PASSWORD
+    port: 5432
+  oracle:
+    image: container-registry.oracle.com/database/express:latest
+    data_path_container: /opt/oracle/oradata
+    admin_user: SYSTEM
+    admin_pw_env_var: ORACLE_PWD
+    port: 1521
+  mssql:
+    image: mcr.microsoft.com/mssql/server
+    data_path_container: /var/opt/mssql/data
+    admin_user: SA
+    admin_pw_env_var: MSSQL_SA_PASSWORD
+    port: 1433
+  mariadb:
+    image: mariadb
+    data_path_container: /var/lib/mysql
+    admin_user: root
+    admin_pw_env_var: MARIADB_ROOT_PASSWORD
+    port: 3306
+
+ix_setup:
+  beta_version: "{{ beta_version | default('steady') }}"
+  download_to: /opt/ix-setup.tar.gz
+  extract_to: /opt/ix-setup
+
+ix_archive:
+  username: "{{ ix_archive_username }}"
+  password: "{{ ix_archive_password }}"
+
+ix_install_path: /opt/intrexx
+ix_install_with_iaa: false
+
+ix_portal:
+  db_host: 127.0.0.1
+  path: /opt/intrexx/org/test
+  name: test
+  template: /opt/ix-test.zip
+
+quayio_username: intrexx+qa_bot

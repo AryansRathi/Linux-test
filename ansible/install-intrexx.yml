@@ -1,0 +1,33 @@
+---
+- name: Install Intrexx
+  hosts: '{{ target_host | default("all") }}'
+  tasks:
+    - name: "Override variables for old IX. Setup from {{ ix_old_dl_url }} and portal from {{ ix_old_test_portal_dl_url }}"
+      ansible.builtin.set_fact:
+        ix_setup_download_url: "{{ ix_old_dl_url }}"
+        ix_portal_url: "{{ ix_old_test_portal_dl_url }}"
+      when: ix_branch == "old"
+
+    # Sets ix_install_bundle_path fact for the next task
+    - name: Download the Intrexx setup bundle
+      ansible.builtin.include_tasks: tasks/download_ix_setup_bundle.yml
+
+    - name: Install Intrexx from the setup bundle
+      ansible.builtin.include_tasks: tasks/install_ix_from_path.yml
+
+    - name: adding existing user intrexx to group docker
+      ansible.builtin.user:
+        name: intrexx
+        groups: docker
+        append: yes
+
+    - name: "Ensure the database docker container is healthy"
+      community.docker.docker_container:
+        name: "{{ db['engine'] }}"
+        state: healthy
+
+    - name: Download and import the test portal
+      ansible.builtin.include_tasks: tasks/download_and_import_portal.yml
+
+    - name: Make the portal service wait for the database container to be healthy
+      ansible.builtin.include_tasks: tasks/make_portal_service_wait_for_db.yml

@@ -1,0 +1,19 @@
+- name: Ensure necessary packages are installed
+  ansible.builtin.apt:
+    pkg:
+      - locales
+      - locales-all
+      - procps
+      - nano
+      - curl
+      - wget
+      - apt-utils
+      - unzip
+      - fuse-overlayfs
+    update_cache: true
+    install_recommends: false
+
+- name: Remove all files in /var/lib/apt/lists/
+  ansible.builtin.file:
+    path: /var/lib/apt/lists/*
+    state: absent

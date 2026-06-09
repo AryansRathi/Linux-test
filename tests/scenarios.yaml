@@ -1,0 +1,117 @@
+---
+
+### Default images with intrexx and the test portal
+
+ix-main-postgresql:
+  image_tag: ix-main-postgresql
+  wait_portal_reachable: true
+
+ix-beta-postgresql:
+  image_tag: ix-beta-postgresql
+  wait_portal_reachable: true
+
+ix-beta-mssql:
+  image_tag: ix-beta-mssql
+  wait_portal_reachable: true
+
+ix-beta-mariadb:
+  image_tag: ix-beta-mariadb
+  wait_portal_reachable: true
+
+ix-dev-postgresql:
+  image_tag: ix-dev-postgresql
+  wait_portal_reachable: true
+
+ix-dev-mssql:
+  image_tag: ix-dev-mssql
+  wait_portal_reachable: true
+
+
+### Update Intrexx to a newer version
+
+ix-main-updated-to-dev-postgresql:
+  image_tag: ix-main-updated-to-dev-postgresql
+  wait_portal_reachable: true
+
+ix-beta-updated-to-dev-mssql:
+  image_tag: ix-beta-updated-to-dev-mssql
+  wait_portal_reachable: true
+
+ix-main-updated-to-beta-postgresql:
+  image_tag: ix-main-updated-to-beta-postgresql
+  wait_portal_reachable: true
+
+ix-old-updated-to-beta-postgresql:
+  image_tag: ix-old-updated-to-beta-postgresql
+  wait_portal_reachable: true
+
+ix-old-updated-to-dev-postgresql:
+  image_tag: ix-old-updated-to-dev-postgresql
+  wait_portal_reachable: true
+
+
+### Portal Removal
+
+ix-beta-postgresql-remove-portal:
+  image_tag: ix-beta-postgresql
+  wait_portal_reachable: true
+
+
+### Uninstall Intrexx
+
+ix-dev-uninstalled-postgresql:
+  image_tag: ix-dev-postgresql
+  wait_portal_reachable: false
+  setup_commands:
+    - /opt/intrexx/uninstall.sh --assume-yes
+
+ix-beta-uninstalled-mssql:
+  image_tag: ix-beta-mssql
+  wait_portal_reachable: false
+  setup_commands:
+    - /opt/intrexx/uninstall.sh --assume-yes
+
+
+### Intrexx in docker
+
+ix-in-docker-rootful-blank:
+  image_tag: debian-systemd-docker-ix-docker
+  wait_portal_reachable: true
+  setup_commands:
+    - docker login quay.io --username=PLACEHOLDER --password=PLACEHOLDER
+    - sed -i 's|unitedplanet/${IX_REPO}:${IX_VERSION}|quay.io/intrexx/${IX_REPO}:${IX_VERSION}|g' /opt/intrexx/intrexx-in-docker/docker-compose.yml
+    - docker compose -f /opt/intrexx/intrexx-in-docker/docker-compose.yml up -d
+
+ix-in-docker-rootless-blank:
+  image_tag: debian-systemd-docker-ix-docker
+  wait_portal_reachable: true
+  setup_commands:
+    - docker login quay.io --username=PLACEHOLDER --password=PLACEHOLDER
+    - sed -i 's|^IX_VERSION=.*|IX_VERSION=dev-steady-rootless-latest|' /opt/intrexx/intrexx-in-docker/.env
+    - sed -i 's|unitedplanet/${IX_REPO}:${IX_VERSION}|quay.io/intrexx/${IX_REPO}:${IX_VERSION}|g' /opt/intrexx/intrexx-in-docker/docker-compose.yml
+    - docker compose -f /opt/intrexx/intrexx-in-docker/docker-compose.yml up -d
+
+ix-in-docker-rootless-test-portal:
+  image_tag: debian-systemd-docker-ix-docker
+  wait_portal_reachable: true
+  setup_commands:
+    - docker login quay.io --username=PLACEHOLDER --password=PLACEHOLDER
+    - sed -i 's|unitedplanet/${IX_REPO}:${IX_VERSION}|quay.io/intrexx/${IX_REPO}:${IX_VERSION}|g' /opt/intrexx/intrexx-in-docker/docker-compose.yml
+    - sed -i 's|^IX_VERSION=.*|IX_VERSION=dev-steady-rootless-latest|' /opt/intrexx/intrexx-in-docker/.env
+    - sed -i 's|# IX_PORTAL_DIR_HOST=.*|IX_PORTAL_DIR_HOST=/opt/intrexx/portal-templates|' /opt/intrexx/intrexx-in-docker/.env
+    - sed -i 's|# IX_PORTAL_ZIP_NAME=.*|IX_PORTAL_ZIP_NAME=ix-test.zip|' /opt/intrexx/intrexx-in-docker/.env
+    - sed -i 's|- portal-data:/opt/intrexx/org|# - portal-data:/opt/intrexx/org|g' /opt/intrexx/intrexx-in-docker/docker-compose.yml
+    - sed -i 's|#      - ${IX_PORTAL_DIR_HOST}:/opt/intrexx/org|      - ${IX_PORTAL_DIR_HOST}:/opt/intrexx/org|g' /opt/intrexx/intrexx-in-docker/docker-compose.yml
+    - docker compose -f /opt/intrexx/intrexx-in-docker/docker-compose.yml up -d
+
+ix-in-docker-rootful-test-portal:
+  image_tag: debian-systemd-docker-ix-docker
+  wait_portal_reachable: true
+  setup_commands:
+    - docker login quay.io --username=PLACEHOLDER --password=PLACEHOLDER
+    - sed -i 's|unitedplanet/${IX_REPO}:${IX_VERSION}|quay.io/intrexx/${IX_REPO}:${IX_VERSION}|g' /opt/intrexx/intrexx-in-docker/docker-compose.yml
+    - sed -i 's|# IX_PORTAL_DIR_HOST=.*|IX_PORTAL_DIR_HOST=/opt/intrexx/portal-templates|' /opt/intrexx/intrexx-in-docker/.env
+    - sed -i 's|# IX_PORTAL_ZIP_NAME=.*|IX_PORTAL_ZIP_NAME=ix-test.zip|' /opt/intrexx/intrexx-in-docker/.env
+    - sed -i 's|- portal-data:/opt/intrexx/org|# - portal-data:/opt/intrexx/org|g' /opt/intrexx/intrexx-in-docker/docker-compose.yml
+    - sed -i 's|#      - ${IX_PORTAL_DIR_HOST}:/opt/intrexx/org|      - ${IX_PORTAL_DIR_HOST}:/opt/intrexx/org|g' /opt/intrexx/intrexx-in-docker/docker-compose.yml
+    - docker compose -f /opt/intrexx/intrexx-in-docker/docker-compose.yml up -d

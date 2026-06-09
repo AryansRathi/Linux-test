@@ -1,0 +1,19 @@
+- name: Create ix-install-config.yaml
+  ansible.builtin.template:
+    src: templates/ix-install-config.yml
+    dest: /opt/ix-install-config.yaml
+
+- name: Install Intrexx with config file from local setup bundle
+  ansible.builtin.command: "{{ ix_install_bundle_path }}/setup.sh --console --configFile=/opt/ix-install-config.yaml"
+  args:
+    creates: "{{ ix_install_path ~ '/version' if not (ix_force_rerun_setup | default(false)) else omit }}"
+
+- name: "Clean up: Remove {{ ix_setup['extract_to'] }}"
+  ansible.builtin.file:
+    path: "{{ ix_setup['extract_to'] }}"
+    state: absent
+
+- name: "Clean up: Remove {{ ix_install_path }}/installer/setup/content"
+  ansible.builtin.file:
+    path: "{{ ix_install_path }}/installer/setup/content"
+    state: absent

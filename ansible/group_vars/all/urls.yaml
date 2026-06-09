@@ -1,0 +1,16 @@
+---
+# Build the download URL according to the ix_branch variable
+ix_archive_host: https://archive.intrexx.com/intrexx/tree
+intrexx_setup_main_basename: intrexx-setup-linux-amd64.tar.gz
+beta_download_url: "https://update-beta-2e3a154e-497a-11f1-bbf7-07b285855e0b.intrexx.com/intrexx/latest/server/intrexx-setup-linux-amd64.tar.gz"
+main_download_url: "https://archive.intrexx.com/intrexx/tree/main/steady/latest/setup/intrexx-linux-latest.tar.gz"
+dev_download_url:  "https://update-dev-1bbafee2-497a-11f1-982a-87179e5a5e19.intrexx.com/intrexx/latest/server/intrexx-setup-linux-amd64.tar.gz"
+ix_setup_download_url: "{{ {'main':main_download_url, 'beta':beta_download_url, 'dev':dev_download_url, 'release':beta_download_url, 'old':ix_old_dl_url}[ix_branch] }}"
+
+
+ix_old_dl_url: https://qa.test.internal.intrexx.com/intrexx/intrexx-10.16.0-linux-x86_64.tar.gz
+ix_old_test_portal_dl_url: https://qa.test.internal.intrexx.com/portale/test-21.03.zip
+
+ix_test_portal_dl_url: https://qa.test.internal.intrexx.com/portale/ix-test.zip
+# May be overridden with --extra-vars on the command line
+ix_portal_url: "{{ ix_test_portal_dl_url }}"

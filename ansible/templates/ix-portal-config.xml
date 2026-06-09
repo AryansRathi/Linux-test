@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<portal
+    xmlns="http://schemas.unitedplanet.de/intrexx/2012/portal/builder"
+    path="{{ ix_portal['path'] }}"
+    name="{{ ix_portal['name'] }}">
+
+    <template path="{{ ix_portal['template'] }}" />
+
+    <database
+        type="{{ db['engine'] }}"
+        timezone="UTC"
+        hostName="{{ ix_portal['db_host'] }}"
+        port="{{ db[db['engine']]['port'] }}"
+        ssl="DISABLED"
+        databaseName="ixportaltest"
+        adminLogin="{{ db[db['engine']]['admin_user'] }}"
+        adminPassword="{{ db['admin_password'] }}"
+        create="true"
+        userLogin="{{ db[db['engine']]['admin_user'] }}"
+        userPassword="{{ db['admin_password'] }}"
+        characterSet="UTF8"
+        driverIndex="0" />
+
+    <connectorRest
+        bindAddress="0.0.0.0"
+        port="8101" />
+
+    <connectorWeb
+        hostName="0.0.0.0"
+        port="1337"
+        baseDirectory="internal/tmp"
+        appBaseDirectory="localhost/appbase"
+        docBaseDirectory="external/htmlroot"
+        xmlBaseDirectory="localhost/xmlbase"
+        defaultWebXml="tomcat/conf/web.xml" />
+
+    <uris>
+        <uri name="web.url.base.default" value="http://localhost:1337/"/>
+    </uris>
+
+    <search class="de.uplanet.lucy.search.solr.SolrPortalManagerConfiguration">
+        <property
+            name="de.uplanet.lucy.solr.configurationBaseDirectory"
+            value="/opt/intrexx/solr/server/solr" />
+        <property
+            name="de.uplanet.lucy.solr.serverType"
+            value="http" />
+        <property
+            name="de.uplanet.lucy.solr.url"
+            value="http://127.0.0.1:8990/solr" />
+        <property
+            name="de.uplanet.lucy.solr.user"
+            value="solr" />
+        <property
+            name="de.uplanet.lucy.solr.password"
+            value="ixape-v1:7FCB1FA944264EA964C89B6E0FADC0627C9683ABBF6435983C" />
+        <property
+            name="de.uplanet.lucy.solr.authenticationType"
+            value="basic" />
+    </search>
+
+    <property name="de.uplanet.lucy.server.portal.logpath" value="log" />
+</portal>

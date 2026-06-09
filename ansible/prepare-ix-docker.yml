@@ -1,0 +1,80 @@
+---
+- name: Install prepare-ix-docker
+  hosts: '{{ target_host | default("all") }}'
+  tasks:
+    - name: install git and python3 compose
+      ansible.builtin.apt:
+        pkg:
+        - python3-compose
+        - git
+        - curl
+        update_cache: true
+        install_recommends: false
+
+    - name: Remove all files in /var/lib/apt/lists/
+      ansible.builtin.file:
+        path: /var/lib/apt/lists/*
+        state: absent
+
+    - name: Create /opt/intrexx/intrexx-in-docker if it does not exist
+      ansible.builtin.file:
+        path: /opt/intrexx/intrexx-in-docker
+        state: directory
+        mode: '0755'
+
+    - name: Create /opt/intrexx/portal-templates/ directory for test portal
+      ansible.builtin.file:
+        path: /opt/intrexx/portal-templates/
+        state: directory
+        mode: '0755'
+    
+    - name: Git checkout
+      ansible.builtin.git:
+        repo: 'https://github.com/UnitedPlanet/intrexx-in-docker.git'
+        dest: /opt/intrexx/intrexx-in-docker/
+
+    - name: download test.zip to /opt/intrexx/portal-templates/
+      ansible.builtin.get_url:
+        url: 'https://qa.test.internal.intrexx.com/portale/ix-test.zip'
+        dest: /opt/intrexx/portal-templates/ix-test.zip
+        validate_certs: false
+    
+    - name: Copy file with owner and permissions
+      ansible.builtin.copy:
+        src: /opt/intrexx/intrexx-in-docker/.env.example
+        remote_src: true
+        dest: /opt/intrexx/intrexx-in-docker/.env
+        mode: '0644'
+
+    - name: Update PG_HOST_PORT in the .env file
+      lineinfile:
+        path: /opt/intrexx/intrexx-in-docker/.env
+        regexp: '^PG_HOST_PORT=.*'
+        line: 'PG_HOST_PORT=5433'
+        backrefs: yes
+
+    - name: Uncomment reverse proxy configuration in docker-compose.yml
+      replace:
+        path: /opt/intrexx/intrexx-in-docker/docker-compose.yml
+        regexp: '^(#)(?=.*Reverse proxy for standalone)'
+        replace: ''
+
+    - name: Uncomment reverse proxy configuration in docker-compose.yml
+      replace:
+        path: /opt/intrexx/intrexx-in-docker/docker-compose.yml
+        regexp: '^(#)(?=.*Reverse proxy for standalone)'
+        replace: ''
+
+    - name: Change the ix-version
+      lineinfile:
+        path: /opt/intrexx/intrexx-in-docker/.env
+        regexp: '^IX_VERSION=.*'
+        line: 'IX_VERSION=dev-steady-latest'
+        backrefs: yes
+    
+    - name: Change the ix-repo
+      lineinfile:
+        path: /opt/intrexx/intrexx-in-docker/.env
+        regexp: '^IX_REPO=.*'
+        line: 'IX_REPO=intrexx-dev'
+        backrefs: yes

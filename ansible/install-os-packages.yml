@@ -1,0 +1,6 @@
+---
+- name: Install OS packages
+  hosts: '{{ target_host | default("all") }}'
+  tasks:
+    - name: Install OS packages
+      ansible.builtin.include_tasks: tasks/install_os_packages.yml

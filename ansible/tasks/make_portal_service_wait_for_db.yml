@@ -1,0 +1,20 @@
+- name: Ensure directory /etc/systemd/system/upixp_intrexx_test.service.d exists
+  ansible.builtin.file:
+    path: /etc/systemd/system/upixp_intrexx_test.service.d
+    state: directory
+
+- name: Create a systemd override to make the intrexx test portal start only after the DB docker container is healthy
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/upixp_intrexx_test.service.d/override.conf
+    content: |
+      [Unit]
+      After=docker.service
+      Requires=docker.service
+
+      [Service]
+      TimeoutStartSec=300
+      ExecStartPre=sh -c 'while [ "`docker inspect -f {{ '{{' }}.State.Health.Status{{ '}}' }} {{ db['engine'] }}`" != "healthy" ]; do sleep 1; done'
+
+- name: Reload systemd configs
+  ansible.builtin.systemd_service:
+    daemon_reload: true
